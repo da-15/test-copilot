@@ -3,21 +3,81 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f8f7f4" />
+    <meta name="theme-color" content="#f8f7f4" id="theme-color" />
     <meta name="description" content="シンプルで使いやすいメモ帳アプリ。" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>メモ帳</title>
+    <script>
+      (() => {
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        try {
+          const savedTheme = localStorage.getItem("welcome-notepad-theme");
+          document.documentElement.dataset.theme =
+            savedTheme === "dark" || savedTheme === "light" ? savedTheme : systemTheme;
+        } catch (error) {
+          console.error("テーマ設定を読み込めませんでした。", error);
+          document.documentElement.dataset.theme = systemTheme;
+          document.documentElement.dataset.themeStorageError = "true";
+        }
+      })();
+    </script>
     <style>
       :root {
         color-scheme: light;
+        --page: #f8f7f4;
+        --surface: #fff;
+        --topbar: rgb(255 255 255 / 72%);
+        --text: #25251f;
+        --text-secondary: #77776e;
+        --text-muted: #96958c;
+        --border: #e9e7e0;
+        --border-strong: #e4e2da;
+        --brand: #435c46;
+        --brand-hover: #344a37;
+        --hover: #efeee9;
+        --focus-border: #819281;
+        --focus-ring: rgb(67 92 70 / 12%);
+        --note-text: #44443d;
+        --placeholder: #b0afa7;
+        --icon: #788b77;
+        --danger: #7a5148;
+        --danger-border: #d4bdb6;
+        --danger-surface: #fcf7f5;
+        --panel-shadow: 0 8px 28px rgb(34 33 27 / 3%);
+        --note-item-shadow: 0 2px 8px rgb(34 33 27 / 4%);
         font-family: Inter, "Noto Sans JP", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #25251f;
-        background: #f8f7f4;
+        color: var(--text);
+        background: var(--page);
         font-synthesis: none;
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page: #171a18;
+        --surface: #222724;
+        --topbar: rgb(34 39 36 / 88%);
+        --text: #ecefe9;
+        --text-secondary: #a4ada4;
+        --text-muted: #859087;
+        --border: #343c36;
+        --border-strong: #3d4840;
+        --brand: #68886c;
+        --brand-hover: #789a7c;
+        --hover: #2c332e;
+        --focus-border: #93ad94;
+        --focus-ring: rgb(125 168 130 / 25%);
+        --note-text: #d2d8d1;
+        --placeholder: #747e75;
+        --icon: #9db59b;
+        --danger: #e1a99c;
+        --danger-border: #684640;
+        --danger-surface: #302624;
+        --panel-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+        --note-item-shadow: 0 2px 8px rgb(0 0 0 / 18%);
       }
 
       * {
@@ -47,7 +107,7 @@
         display: grid;
         inset: 0;
         place-items: center;
-        background: #f8f7f4;
+        background: var(--page);
         animation: fade-out 300ms ease 650ms forwards;
       }
 
@@ -63,7 +123,7 @@
         margin: 0 auto 1.25rem;
         place-items: center;
         border-radius: 1.25rem;
-        background: #435c46;
+        background: var(--brand);
         color: white;
         font-size: 1.75rem;
         font-weight: 700;
@@ -90,8 +150,8 @@
         align-items: center;
         justify-content: space-between;
         padding: 0.75rem clamp(1rem, 4vw, 3rem);
-        border-bottom: 1px solid #e9e7e0;
-        background: rgb(255 255 255 / 72%);
+        border-bottom: 1px solid var(--border);
+        background: var(--topbar);
       }
 
       .brand {
@@ -109,7 +169,7 @@
         height: 2rem;
         place-items: center;
         border-radius: 0.65rem;
-        background: #435c46;
+        background: var(--brand);
         color: white;
         font-size: 1rem;
       }
@@ -123,7 +183,7 @@
         padding: 0.55rem 1rem;
         border: 0;
         border-radius: 0.75rem;
-        background: #435c46;
+        background: var(--brand);
         color: white;
         font-weight: 600;
         transition: background 150ms ease, transform 150ms ease;
@@ -131,7 +191,54 @@
 
       .new-note:hover {
         transform: translateY(-1px);
-        background: #344a37;
+        background: var(--brand-hover);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .theme-toggle {
+        display: grid;
+        width: 2.65rem;
+        height: 2.65rem;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--surface);
+        color: var(--text-secondary);
+      }
+
+      .theme-toggle:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+
+      .theme-toggle:focus-visible,
+      .new-note:focus-visible,
+      .delete-note:focus-visible,
+      .note-item:focus-visible {
+        outline: 3px solid var(--focus-border);
+        outline-offset: 2px;
+      }
+
+      .theme-toggle svg {
+        width: 1.2rem;
+        height: 1.2rem;
+      }
+
+      .theme-toggle .sun-icon {
+        display: none;
+      }
+
+      :root[data-theme="dark"] .theme-toggle .moon-icon {
+        display: none;
+      }
+
+      :root[data-theme="dark"] .theme-toggle .sun-icon {
+        display: block;
       }
 
       .workspace {
@@ -158,24 +265,24 @@
         font-weight: 650;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #77776e;
+        color: var(--text-secondary);
       }
 
       .search {
         width: 100%;
         min-height: 2.75rem;
         padding: 0.65rem 0.8rem;
-        border: 1px solid #e4e2da;
+        border: 1px solid var(--border-strong);
         border-radius: 0.75rem;
         outline: none;
-        background: white;
+        background: var(--surface);
         color: inherit;
       }
 
       .search:focus,
       .title-input:focus {
-        border-color: #819281;
-        box-shadow: 0 0 0 3px rgb(67 92 70 / 12%);
+        border-color: var(--focus-border);
+        box-shadow: 0 0 0 3px var(--focus-ring);
       }
 
       .note-list {
@@ -197,13 +304,13 @@
       }
 
       .note-item:hover {
-        background: #efeee9;
+        background: var(--hover);
       }
 
       .note-item[aria-current="true"] {
-        border-color: #e4e2da;
-        background: white;
-        box-shadow: 0 2px 8px rgb(34 33 27 / 4%);
+        border-color: var(--border-strong);
+        background: var(--surface);
+        box-shadow: var(--note-item-shadow);
       }
 
       .note-item-title {
@@ -219,7 +326,7 @@
         display: -webkit-box;
         overflow: hidden;
         margin-top: 0.35rem;
-        color: #77776e;
+        color: var(--text-secondary);
         font-size: 0.82rem;
         line-height: 1.5;
         -webkit-box-orient: vertical;
@@ -229,14 +336,14 @@
       .note-item-date {
         display: block;
         margin-top: 0.5rem;
-        color: #96958c;
+        color: var(--text-muted);
         font-size: 0.72rem;
       }
 
       .empty-list {
         margin: 0;
         padding: 0.5rem 0.1rem;
-        color: #77776e;
+        color: var(--text-secondary);
         font-size: 0.9rem;
         line-height: 1.7;
       }
@@ -244,10 +351,10 @@
       .editor,
       .welcome-panel {
         min-height: 30rem;
-        border: 1px solid #e9e7e0;
+        border: 1px solid var(--border);
         border-radius: 1.25rem;
-        background: white;
-        box-shadow: 0 8px 28px rgb(34 33 27 / 3%);
+        background: var(--surface);
+        box-shadow: var(--panel-shadow);
       }
 
       .editor {
@@ -269,22 +376,22 @@
 
       .save-status {
         min-height: 1.3rem;
-        color: #77776e;
+        color: var(--text-secondary);
         font-size: 0.8rem;
       }
 
       .delete-note {
         padding: 0.5rem 0.7rem;
-        border: 1px solid #e9e7e0;
+        border: 1px solid var(--border);
         border-radius: 0.65rem;
-        background: white;
-        color: #7a5148;
+        background: var(--surface);
+        color: var(--danger);
         font-size: 0.85rem;
       }
 
       .delete-note:hover {
-        border-color: #d4bdb6;
-        background: #fcf7f5;
+        border-color: var(--danger-border);
+        background: var(--danger-surface);
       }
 
       .title-input {
@@ -315,14 +422,14 @@
         border: 0;
         outline: none;
         background: transparent;
-        color: #44443d;
+        color: var(--note-text);
         font-size: 1rem;
         line-height: 1.9;
       }
 
       .note-content::placeholder,
       .title-input::placeholder {
-        color: #b0afa7;
+        color: var(--placeholder);
       }
 
       .welcome-panel {
@@ -338,7 +445,7 @@
 
       .welcome-icon {
         margin-bottom: 1rem;
-        color: #788b77;
+        color: var(--icon);
         font-size: 2.5rem;
       }
 
@@ -351,7 +458,7 @@
       .welcome-panel p {
         max-width: 24rem;
         margin: 0.75rem 0 0;
-        color: #77776e;
+        color: var(--text-secondary);
         line-height: 1.8;
       }
 
@@ -405,8 +512,8 @@
 
         .note-item {
           align-self: start;
-          border-color: #e9e7e0;
-          background: white;
+          border-color: var(--border);
+          background: var(--surface);
         }
 
         .editor,
@@ -438,7 +545,19 @@
     <div class="app">
       <header class="topbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true">M</span>メモ帳</div>
-        <button class="new-note" id="new-note" type="button"><span aria-hidden="true">＋</span> 新しいメモ</button>
+        <div class="header-actions">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="ダークモードにする" aria-pressed="false" title="ダークモードにする">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.3 15.5A8.5 8.5 0 0 1 8.5 3.7 8.5 8.5 0 1 0 20.3 15.5Z" />
+            </svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            </svg>
+          </button>
+          <span class="visually-hidden" id="theme-status" role="status" aria-live="polite"></span>
+          <button class="new-note" id="new-note" type="button"><span aria-hidden="true">＋</span> 新しいメモ</button>
+        </div>
       </header>
 
       <main class="workspace">
@@ -472,6 +591,7 @@
 
     <script>
       const STORAGE_KEY = "welcome-notepad-notes";
+      const THEME_STORAGE_KEY = "welcome-notepad-theme";
       const notesList = document.querySelector("#note-list");
       const searchInput = document.querySelector("#search");
       const welcomePanel = document.querySelector("#welcome-panel");
@@ -479,8 +599,31 @@
       const titleInput = document.querySelector("#note-title");
       const contentInput = document.querySelector("#note-content");
       const saveStatus = document.querySelector("#save-status");
+      const themeToggle = document.querySelector("#theme-toggle");
+      const themeStatus = document.querySelector("#theme-status");
+      const themeColor = document.querySelector("#theme-color");
       let notes = loadNotes();
       let activeNoteId = null;
+
+      function applyTheme(theme, savePreference = false) {
+        const isDark = theme === "dark";
+        document.documentElement.dataset.theme = theme;
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", isDark ? "ライトモードにする" : "ダークモードにする");
+        themeToggle.title = isDark ? "ライトモードにする" : "ダークモードにする";
+        themeColor.content = isDark ? "#171a18" : "#f8f7f4";
+
+        if (!savePreference) return;
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, theme);
+          themeStatus.textContent = "";
+        } catch (error) {
+          console.error("テーマ設定を保存できませんでした。", error);
+          themeStatus.textContent = "テーマ設定を保存できませんでした";
+        }
+      }
+
+      applyTheme(document.documentElement.dataset.theme);
 
       function loadNotes() {
         try {
@@ -607,6 +750,10 @@
       }
 
       document.querySelector("#new-note").addEventListener("click", createNote);
+      themeToggle.addEventListener("click", () => {
+        const currentTheme = document.documentElement.dataset.theme;
+        applyTheme(currentTheme === "dark" ? "light" : "dark", true);
+      });
       document.querySelector("#delete-note").addEventListener("click", () => {
         if (!activeNoteId) return;
 
@@ -623,6 +770,11 @@
       titleInput.addEventListener("input", saveActiveNote);
       contentInput.addEventListener("input", saveActiveNote);
       searchInput.addEventListener("input", renderNotes);
+
+      if (document.documentElement.dataset.themeStorageError === "true") {
+        themeStatus.textContent = "テーマ設定を読み込めませんでした";
+        delete document.documentElement.dataset.themeStorageError;
+      }
 
       renderNotes();
       if ("serviceWorker" in navigator) {
