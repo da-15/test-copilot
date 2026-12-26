@@ -3,15 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#111827" />
-    <meta name="description" content="Welcome to your new app." />
+    <meta name="theme-color" content="#f8f7f4" />
+    <meta name="description" content="シンプルで使いやすいメモ帳アプリ。" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <title>Welcome</title>
+    <title>メモ帳</title>
     <style>
       :root {
-        color-scheme: dark;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color-scheme: light;
+        font-family: Inter, "Noto Sans JP", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #25251f;
+        background: #f8f7f4;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
       * {
@@ -19,56 +25,350 @@
       }
 
       body {
-        display: grid;
+        min-width: 320px;
         min-height: 100vh;
         min-height: 100dvh;
         margin: 0;
-        place-items: center;
-        overflow: hidden;
-        background:
-          radial-gradient(ellipse at 50% 42%, rgb(79 70 229 / 24%), transparent 42%),
-          linear-gradient(145deg, #111827, #080b14 72%);
-        color: #fff;
       }
 
-      main {
-        padding: 2rem;
-        text-align: center;
-        animation: appear 700ms ease-out both;
+      button,
+      input,
+      textarea {
+        font: inherit;
       }
 
-      .mark {
+      button {
+        cursor: pointer;
+      }
+
+      .splash {
+        position: fixed;
+        z-index: 2;
         display: grid;
-        width: 5rem;
-        height: 5rem;
-        margin: 0 auto 2rem;
+        inset: 0;
         place-items: center;
-        border: 1px solid rgb(255 255 255 / 18%);
-        border-radius: 1.5rem;
-        background: linear-gradient(145deg, #818cf8, #6366f1);
-        box-shadow: 0 1rem 3rem rgb(99 102 241 / 35%);
-        font-size: 2rem;
+        background: #f8f7f4;
+        animation: fade-out 300ms ease 650ms forwards;
+      }
+
+      .splash-content {
+        text-align: center;
+        animation: appear 500ms ease-out both;
+      }
+
+      .splash-mark {
+        display: grid;
+        width: 4rem;
+        height: 4rem;
+        margin: 0 auto 1.25rem;
+        place-items: center;
+        border-radius: 1.25rem;
+        background: #435c46;
+        color: white;
+        font-size: 1.75rem;
         font-weight: 700;
       }
 
-      h1 {
+      .splash h1 {
         margin: 0;
-        font-size: clamp(2.75rem, 10vw, 4.5rem);
-        font-weight: 650;
-        letter-spacing: -0.06em;
+        font-size: 2rem;
+        letter-spacing: -0.04em;
       }
 
-      p {
-        margin: 1rem 0 0;
-        color: #a5b4fc;
+      .app {
+        display: flex;
+        min-height: 100vh;
+        min-height: 100dvh;
+        flex-direction: column;
+        opacity: 0;
+        animation: appear 350ms ease 750ms forwards;
+      }
+
+      .topbar {
+        display: flex;
+        min-height: 4.5rem;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem clamp(1rem, 4vw, 3rem);
+        border-bottom: 1px solid #e9e7e0;
+        background: rgb(255 255 255 / 72%);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 2rem;
+        height: 2rem;
+        place-items: center;
+        border-radius: 0.65rem;
+        background: #435c46;
+        color: white;
         font-size: 1rem;
-        letter-spacing: 0.14em;
+      }
+
+      .new-note {
+        display: inline-flex;
+        min-height: 2.65rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1rem;
+        border: 0;
+        border-radius: 0.75rem;
+        background: #435c46;
+        color: white;
+        font-weight: 600;
+        transition: background 150ms ease, transform 150ms ease;
+      }
+
+      .new-note:hover {
+        transform: translateY(-1px);
+        background: #344a37;
+      }
+
+      .workspace {
+        display: grid;
+        width: min(100%, 1440px);
+        min-height: 0;
+        flex: 1;
+        grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+        gap: 1.5rem;
+        align-self: center;
+        padding: 1.5rem clamp(1rem, 4vw, 3rem);
+      }
+
+      .sidebar {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .sidebar h2 {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #77776e;
+      }
+
+      .search {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid #e4e2da;
+        border-radius: 0.75rem;
+        outline: none;
+        background: white;
+        color: inherit;
+      }
+
+      .search:focus,
+      .title-input:focus {
+        border-color: #819281;
+        box-shadow: 0 0 0 3px rgb(67 92 70 / 12%);
+      }
+
+      .note-list {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        gap: 0.5rem;
+        overflow-y: auto;
+      }
+
+      .note-item {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 1px solid transparent;
+        border-radius: 0.85rem;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+      }
+
+      .note-item:hover {
+        background: #efeee9;
+      }
+
+      .note-item[aria-current="true"] {
+        border-color: #e4e2da;
+        background: white;
+        box-shadow: 0 2px 8px rgb(34 33 27 / 4%);
+      }
+
+      .note-item-title {
+        display: block;
+        overflow: hidden;
+        font-size: 0.95rem;
+        font-weight: 650;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .note-item-preview {
+        display: -webkit-box;
+        overflow: hidden;
+        margin-top: 0.35rem;
+        color: #77776e;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .note-item-date {
+        display: block;
+        margin-top: 0.5rem;
+        color: #96958c;
+        font-size: 0.72rem;
+      }
+
+      .empty-list {
+        margin: 0;
+        padding: 0.5rem 0.1rem;
+        color: #77776e;
+        font-size: 0.9rem;
+        line-height: 1.7;
+      }
+
+      .editor,
+      .welcome-panel {
+        min-height: 30rem;
+        border: 1px solid #e9e7e0;
+        border-radius: 1.25rem;
+        background: white;
+        box-shadow: 0 8px 28px rgb(34 33 27 / 3%);
+      }
+
+      .editor {
+        display: flex;
+        flex-direction: column;
+        padding: clamp(1.25rem, 4vw, 2.75rem);
+      }
+
+      .editor[hidden] {
+        display: none;
+      }
+
+      .editor-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .save-status {
+        min-height: 1.3rem;
+        color: #77776e;
+        font-size: 0.8rem;
+      }
+
+      .delete-note {
+        padding: 0.5rem 0.7rem;
+        border: 1px solid #e9e7e0;
+        border-radius: 0.65rem;
+        background: white;
+        color: #7a5148;
+        font-size: 0.85rem;
+      }
+
+      .delete-note:hover {
+        border-color: #d4bdb6;
+        background: #fcf7f5;
+      }
+
+      .title-input {
+        width: 100%;
+        margin-top: 1.5rem;
+        padding: 0.25rem 0;
+        border: 1px solid transparent;
+        border-radius: 0.4rem;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      .title-input:focus {
+        padding-inline: 0.45rem;
+      }
+
+      .note-content {
+        width: 100%;
+        min-height: 18rem;
+        flex: 1;
+        margin-top: 1rem;
+        padding: 0.75rem 0;
+        resize: vertical;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: #44443d;
+        font-size: 1rem;
+        line-height: 1.9;
+      }
+
+      .note-content::placeholder,
+      .title-input::placeholder {
+        color: #b0afa7;
+      }
+
+      .welcome-panel {
+        display: grid;
+        padding: 2rem;
+        place-content: center;
+        text-align: center;
+      }
+
+      .welcome-panel[hidden] {
+        display: none;
+      }
+
+      .welcome-icon {
+        margin-bottom: 1rem;
+        color: #788b77;
+        font-size: 2.5rem;
+      }
+
+      .welcome-panel h1 {
+        margin: 0;
+        font-size: 1.45rem;
+        letter-spacing: -0.03em;
+      }
+
+      .welcome-panel p {
+        max-width: 24rem;
+        margin: 0.75rem 0 0;
+        color: #77776e;
+        line-height: 1.8;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
       }
 
       @keyframes appear {
         from {
           opacity: 0;
-          transform: translateY(12px);
+          transform: translateY(8px);
         }
         to {
           opacity: 1;
@@ -76,20 +376,255 @@
         }
       }
 
+      @keyframes fade-out {
+        to {
+          visibility: hidden;
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .workspace {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 1rem;
+          padding-block: 1rem;
+        }
+
+        .sidebar {
+          max-height: 38vh;
+        }
+
+        .note-list {
+          display: grid;
+          grid-auto-columns: minmax(210px, 75%);
+          grid-auto-flow: column;
+          overflow-x: auto;
+          overflow-y: hidden;
+          padding-bottom: 0.25rem;
+        }
+
+        .note-item {
+          align-self: start;
+          border-color: #e9e7e0;
+          background: white;
+        }
+
+        .editor,
+        .welcome-panel {
+          min-height: 24rem;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        main {
-          animation: none;
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
   <body>
-    <main aria-labelledby="welcome-title">
-      <div class="mark" aria-hidden="true">W</div>
-      <h1 id="welcome-title">Welcome</h1>
-      <p>YOUR NEXT CHAPTER STARTS HERE</p>
-    </main>
+    <section class="splash" aria-label="Welcome">
+      <div class="splash-content">
+        <div class="splash-mark" aria-hidden="true">M</div>
+        <h1>Welcome</h1>
+      </div>
+    </section>
+
+    <div class="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">M</span>メモ帳</div>
+        <button class="new-note" id="new-note" type="button"><span aria-hidden="true">＋</span> 新しいメモ</button>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar" aria-labelledby="notes-heading">
+          <h2 id="notes-heading">すべてのメモ</h2>
+          <label class="visually-hidden" for="search">メモを検索</label>
+          <input class="search" id="search" type="search" placeholder="メモを検索..." autocomplete="off" />
+          <div class="note-list" id="note-list" aria-live="polite"></div>
+        </aside>
+
+        <section class="welcome-panel" id="welcome-panel" aria-live="polite">
+          <div>
+            <div class="welcome-icon" aria-hidden="true">✎</div>
+            <h1>思いついたことを書き留めよう</h1>
+            <p>新しいメモを作成すると、ここで編集できます。メモはこの端末に自動保存されます。</p>
+          </div>
+        </section>
+
+        <section class="editor" id="editor" aria-label="メモの編集" hidden>
+          <div class="editor-toolbar">
+            <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
+            <button class="delete-note" id="delete-note" type="button">削除</button>
+          </div>
+          <label class="visually-hidden" for="note-title">タイトル</label>
+          <input class="title-input" id="note-title" type="text" maxlength="120" placeholder="無題のメモ" autocomplete="off" />
+          <label class="visually-hidden" for="note-content">メモの内容</label>
+          <textarea class="note-content" id="note-content" placeholder="ここにメモを入力..." spellcheck="true"></textarea>
+        </section>
+      </main>
+    </div>
+
     <script>
+      const STORAGE_KEY = "welcome-notepad-notes";
+      const notesList = document.querySelector("#note-list");
+      const searchInput = document.querySelector("#search");
+      const welcomePanel = document.querySelector("#welcome-panel");
+      const editor = document.querySelector("#editor");
+      const titleInput = document.querySelector("#note-title");
+      const contentInput = document.querySelector("#note-content");
+      const saveStatus = document.querySelector("#save-status");
+      let notes = loadNotes();
+      let activeNoteId = null;
+
+      function loadNotes() {
+        try {
+          const savedNotes = localStorage.getItem(STORAGE_KEY);
+          if (!savedNotes) return [];
+
+          const parsedNotes = JSON.parse(savedNotes);
+          if (
+            !Array.isArray(parsedNotes) ||
+            parsedNotes.some(
+              (note) =>
+                !note ||
+                typeof note.id !== "string" ||
+                typeof note.title !== "string" ||
+                typeof note.content !== "string" ||
+                typeof note.updatedAt !== "number",
+            )
+          ) {
+            throw new Error("保存データの形式が正しくありません。");
+          }
+          return parsedNotes;
+        } catch (error) {
+          console.error("メモを読み込めませんでした。", error);
+          saveStatus.textContent = "メモを読み込めませんでした";
+          return [];
+        }
+      }
+
+      function persistNotes() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+          saveStatus.textContent = "保存しました";
+          return true;
+        } catch (error) {
+          console.error("メモを保存できませんでした。", error);
+          saveStatus.textContent = "保存できませんでした。空き容量を確認してください";
+          return false;
+        }
+      }
+
+      function displayDate(timestamp) {
+        return new Intl.DateTimeFormat("ja-JP", {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(timestamp);
+      }
+
+      function renderNotes() {
+        const query = searchInput.value.trim().toLocaleLowerCase("ja");
+        const visibleNotes = [...notes]
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+          .filter((note) => `${note.title}\n${note.content}`.toLocaleLowerCase("ja").includes(query));
+
+        notesList.replaceChildren();
+        if (visibleNotes.length === 0) {
+          const emptyMessage = document.createElement("p");
+          emptyMessage.className = "empty-list";
+          emptyMessage.textContent = notes.length === 0 ? "メモはまだありません。" : "一致するメモがありません。";
+          notesList.append(emptyMessage);
+        }
+
+        for (const note of visibleNotes) {
+          const button = document.createElement("button");
+          button.className = "note-item";
+          button.type = "button";
+          button.setAttribute("aria-current", String(note.id === activeNoteId));
+
+          const title = document.createElement("span");
+          title.className = "note-item-title";
+          title.textContent = note.title.trim() || "無題のメモ";
+
+          const preview = document.createElement("span");
+          preview.className = "note-item-preview";
+          preview.textContent = note.content.trim() || "内容はありません";
+
+          const date = document.createElement("span");
+          date.className = "note-item-date";
+          date.textContent = displayDate(note.updatedAt);
+
+          button.append(title, preview, date);
+          button.addEventListener("click", () => selectNote(note.id));
+          notesList.append(button);
+        }
+      }
+
+      function selectNote(noteId) {
+        const note = notes.find((item) => item.id === noteId);
+        if (!note) return;
+
+        activeNoteId = note.id;
+        titleInput.value = note.title;
+        contentInput.value = note.content;
+        saveStatus.textContent = `最終更新: ${displayDate(note.updatedAt)}`;
+        welcomePanel.hidden = true;
+        editor.hidden = false;
+        renderNotes();
+      }
+
+      function createNote() {
+        const note = {
+          id: crypto.randomUUID(),
+          title: "",
+          content: "",
+          updatedAt: Date.now(),
+        };
+        notes.unshift(note);
+        activeNoteId = note.id;
+        persistNotes();
+        selectNote(note.id);
+        titleInput.focus();
+      }
+
+      function saveActiveNote() {
+        const note = notes.find((item) => item.id === activeNoteId);
+        if (!note) return;
+
+        note.title = titleInput.value;
+        note.content = contentInput.value;
+        note.updatedAt = Date.now();
+        persistNotes();
+        renderNotes();
+      }
+
+      document.querySelector("#new-note").addEventListener("click", createNote);
+      document.querySelector("#delete-note").addEventListener("click", () => {
+        if (!activeNoteId) return;
+
+        const note = notes.find((item) => item.id === activeNoteId);
+        if (!window.confirm(`「${note.title.trim() || "無題のメモ"}」を削除しますか？`)) return;
+
+        notes = notes.filter((item) => item.id !== activeNoteId);
+        activeNoteId = null;
+        persistNotes();
+        editor.hidden = true;
+        welcomePanel.hidden = false;
+        renderNotes();
+      });
+      titleInput.addEventListener("input", saveActiveNote);
+      contentInput.addEventListener("input", saveActiveNote);
+      searchInput.addEventListener("input", renderNotes);
+
+      renderNotes();
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("/service-worker.js");

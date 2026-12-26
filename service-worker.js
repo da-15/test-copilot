@@ -1,4 +1,4 @@
-const CACHE_NAME = "welcome-app-v1";
+const CACHE_NAME = "notepad-app-v1";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {

@@ -1,7 +1,7 @@
 {
-  "name": "Welcome",
-  "short_name": "Welcome",
-  "description": "Welcome to your new app.",
+  "name": "メモ帳",
+  "short_name": "メモ帳",
+  "description": "シンプルで使いやすいメモ帳アプリ。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
